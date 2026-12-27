@@ -437,6 +437,8 @@
         padding-block: clamp(48px, 7vw, 94px);
         border-top: 1px solid var(--line);
       }
+      .services-section { padding-bottom: clamp(24px, 3.2vw, 44px); }
+      .services-section + .projects-section { padding-top: clamp(30px, 4vw, 56px); }
       :is(.services-heading, .projects-heading, .process-heading) { margin-bottom: clamp(22px, 3.2vw, 38px); }
       :is(.services-title, .projects-title, .process-title) {
         font-size: clamp(34px, 4vw, 55px);
@@ -692,27 +694,6 @@
         :is(.service-card, .process-detail, .process-step):hover::before { inset-block-start: 6px; }
         :is(.service-card, .process-detail, .process-step):hover::after { inset-block-end: 6px; }
       }
-      .titan-ticker {
-        position: relative; overflow: hidden;
-        border-block: 1px solid #4b525e;
-        padding-inline-end: 45px;
-        background: #1a1d21;
-        color: #cbd5e1;
-        font: 11px/44px var(--mono);
-        letter-spacing: .085em;
-      }
-      .titan-ticker + .projects-section { border-top: 0; }
-      .titan-ticker-track, .titan-ticker-track > div { display: flex; width: max-content; }
-      .titan-ticker-track { animation: titanium-ticker 36s linear infinite; }
-      .titan-ticker-track span { padding-inline: 15px; white-space: nowrap; }
-      .titan-ticker.is-paused .titan-ticker-track, .titan-ticker-track:hover { animation-play-state: paused; }
-      .ticker-toggle {
-        position: absolute; inset: 0 0 0 auto; width: 44px;
-        border: 0; border-left: 1px solid #4b525e;
-        color: #e2e8f0; background-color: #212429; cursor: pointer;
-      }
-      .ticker-toggle:focus-visible { outline: 2px solid #cbd5e1; outline-offset: -4px; }
-      @keyframes titanium-ticker { to { transform: translateX(-50%); } }
       .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; clip-path: inset(50%); }
       .price-value, .service-price strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
       .price-tag { min-width: 109px; }
@@ -735,7 +716,7 @@
       }
       .copy-button::before { content: none; }
       .copy-button:hover { color: #f1f5f9; background: #2b3038; border-color: #94a3b8; }
-      :is(.service-order, .chat-cta, .copy-button, .topbar-link, .footer-top, .currency-switch button, .ticker-toggle)::before {
+      :is(.service-order, .chat-cta, .copy-button, .topbar-link, .footer-top, .currency-switch button)::before {
         content: "";
         position: absolute;
         inset: -1px 0;
@@ -744,7 +725,7 @@
         pointer-events: none;
         opacity: 0;
       }
-      :is(.service-order, .chat-cta, .copy-button, .topbar-link, .footer-top, .currency-switch button, .ticker-toggle):is(:hover, :focus-visible)::before {
+      :is(.service-order, .chat-cta, .copy-button, .topbar-link, .footer-top, .currency-switch button):is(:hover, :focus-visible)::before {
         opacity: 1;
         animation: titanium-sweep .68s ease both;
       }
@@ -764,12 +745,6 @@
         @keyframes titanium-arrive { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
       }
       @media (prefers-reduced-motion: reduce) {
-        .titan-ticker { padding-inline: 0; }
-        .ticker-toggle { display: none; }
-        .titan-ticker-track { animation: none !important; width: auto; }
-        .titan-ticker-track > div { width: auto; }
-        .titan-ticker-track > div:nth-child(2), .titan-ticker-track span:nth-child(2) { display: none; }
-        .titan-ticker-track span { white-space: normal; line-height: 1.65; padding-block: 10px; }
         .conversation.chat-animated .message:not(.is-visible) { visibility: visible; opacity: 1; transform: none; }
       }
       @media (max-width: 430px) {
@@ -981,11 +956,6 @@
             </article>
           </div>
         </section>
-        <div class="titan-ticker">
-          <p class="visually-hidden">LANDINGS · TELEGRAM BOTS · PYTHON AUTOMATION · МИНСК / УДАЛЁННО · ФИКСИРОВАННАЯ ЦЕНА · ЗАПУСК 2–4 ДНЯ</p>
-          <div class="titan-ticker-track" aria-hidden="true"><div><span>LANDINGS · TELEGRAM BOTS · PYTHON AUTOMATION · МИНСК / УДАЛЁННО · ФИКСИРОВАННАЯ ЦЕНА · ЗАПУСК 2–4 ДНЯ</span><span>LANDINGS · TELEGRAM BOTS · PYTHON AUTOMATION · МИНСК / УДАЛЁННО · ФИКСИРОВАННАЯ ЦЕНА · ЗАПУСК 2–4 ДНЯ</span></div><div><span>LANDINGS · TELEGRAM BOTS · PYTHON AUTOMATION · МИНСК / УДАЛЁННО · ФИКСИРОВАННАЯ ЦЕНА · ЗАПУСК 2–4 ДНЯ</span><span>LANDINGS · TELEGRAM BOTS · PYTHON AUTOMATION · МИНСК / УДАЛЁННО · ФИКСИРОВАННАЯ ЦЕНА · ЗАПУСК 2–4 ДНЯ</span></div></div>
-          <button class="ticker-toggle" type="button" aria-label="Пауза бегущей строки" aria-pressed="false"><span aria-hidden="true">Ⅱ</span></button>
-        </div>
         <section class="projects-section" id="projects" aria-labelledby="projects-title">
           <div class="projects-heading" data-reveal>
             <div><p class="projects-eyebrow">ПОРТФОЛИО · ДЕМО</p><h2 class="projects-title" id="projects-title">Проекты и живые демо-кейсы</h2></div>
@@ -1288,13 +1258,6 @@
         drawPrices(start);
       };
       currencyButtons.forEach(button => button.addEventListener("click", () => updateCurrency(button.dataset.currency)));
-
-      const tickerToggle = document.querySelector(".ticker-toggle");
-      tickerToggle.addEventListener("click", () => {
-        const paused = tickerToggle.closest(".titan-ticker").classList.toggle("is-paused");
-        tickerToggle.setAttribute("aria-pressed", String(paused));
-        tickerToggle.firstElementChild.textContent = paused ? "▶" : "Ⅱ";
-      });
 
       const revealCards = [...document.querySelectorAll("[data-reveal], .process-step")];
       const processSteps = [...document.querySelectorAll(".process-step")];
