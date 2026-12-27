@@ -7,8 +7,8 @@
   <meta name="description" content="KRONOS DETAILING — защита кузова, полировка, керамика и уход за автомобилем в Минске.">
   <title>KRONOS DETAILING — защита и глянец в Минске</title>
   <link href="./assets/fonts/fonts.css" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=3">
-  <script src="./app.js?v=3" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=7">
+  <script src="./app.js?v=7" defer></script>
 </head>
 <body>
   <div class="shell">
@@ -24,24 +24,86 @@
       <a class="header-cta" href="#calculator">Рассчитать <span aria-hidden="true">↗</span></a>
     </header>
 
+
     <main id="top">
-      <section class="hero">
-        <div class="hero-editorial reveal">
-          <p class="eyebrow"><span class="eyebrow-line"></span> Минск / Бокс 4</p>
-          <h1>Точная работа.</h1>
-          <div class="hero-lower">
-            <div class="hero-offer">
-              <p>Оклеиваем зоны риска полиуретаном, убираем паутинку царапин и закрываем кузов керамикой с официальной гарантией в договоре.</p>
-              <a class="button button-primary hero-button" href="#calculator">Рассчитать стоимость <span aria-hidden="true">↘</span></a>
-            </div>
-            <div class="hero-facts" aria-label="Технические спецификации">
-              <div><b>ПЛЁНКА:</b><span>200 МКР ПОЛИУРЕТАН</span></div>
-              <div><b>СОСТАВЫ:</b><span>КЕРАМИКА 9H PRO</span></div>
-              <div><b>ЛОКАЦИЯ:</b><span>МИНСК · ЗАКРЫТЫЙ БОКС</span></div>
-            </div>
-          </div>
+      <section class="hero" id="hero" aria-labelledby="hero-title">
+        <div class="hero-intro">
+          <h1 id="hero-title">Точная работа.</h1>
+          <button type="button" class="hero-scroll-hint" id="hero-scroll-hint">Пролистни вниз <span aria-hidden="true">↓</span></button>
         </div>
-        <figure class="hero-photo photo-frame"><img src="./assets/hero.jpg" alt="Автомобиль крупным планом" data-parallax fetchpriority="high"><figcaption>KRONOS DETAILING / Защита и восстановление ЛКП</figcaption></figure>
+        <div class="hero-visual">
+          <div class="hero-arc" aria-hidden="true">
+            <svg viewBox="0 0 1200 180" preserveAspectRatio="none" fill="none">
+              <defs><linearGradient id="hero-arc-spectrum"><stop offset="0" stop-color="#4f86f7"/><stop offset=".24" stop-color="#4f86f7"/><stop offset=".5" stop-color="#7dd3fc"/><stop offset=".76" stop-color="#4f86f7"/><stop offset="1" stop-color="#4f86f7"/></linearGradient></defs>
+              <path class="hero-arc-halo" data-hero-curve d="M0 158Q600 158 1200 158" stroke="url(#hero-arc-spectrum)" stroke-width="15" vector-effect="non-scaling-stroke"/>
+              <path class="hero-arc-glow" data-hero-curve d="M0 158Q600 158 1200 158" stroke="url(#hero-arc-spectrum)" stroke-width="6" vector-effect="non-scaling-stroke"/>
+              <path class="hero-arc-core" data-hero-curve d="M0 158Q600 158 1200 158" stroke="url(#hero-arc-spectrum)" stroke-width="2.1" vector-effect="non-scaling-stroke"/>
+            </svg>
+          </div>
+          <div class="hero-blueprint-window"><div class="hero-blueprint" id="hero-blueprint" aria-hidden="true">
+            <div class="blueprint-label blueprint-label-hood" data-callout="1"><span>КАПОТ И БАМПЕР</span><strong>— ПОЛИУРЕТАН 200 МКР</strong></div>
+            <svg class="blueprint-car" viewBox="0 0 520 330" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs><clipPath id="kronos-car-grid"><path d="M133 18 Q260 -5 387 18 L415 50 Q432 88 438 139 L451 169 Q461 205 443 237 L425 275 Q416 298 390 309 Q260 325 130 309 Q104 298 95 275 L77 237 Q59 205 69 169 L82 139 Q88 88 105 50Z"/></clipPath></defs>
+              <g stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                <g clip-path="url(#kronos-car-grid)" opacity=".15" stroke-width=".7"><path d="M80 0V330M110 0V330M140 0V330M170 0V330M200 0V330M230 0V330M260 0V330M290 0V330M320 0V330M350 0V330M380 0V330M410 0V330M440 0V330M0 30H520M0 60H520M0 90H520M0 120H520M0 150H520M0 180H520M0 210H520M0 240H520M0 270H520M0 300H520"/></g>
+                <path d="M133 18 Q260 -5 387 18 L415 50 Q432 88 438 139 L451 169 Q461 205 443 237 L425 275 Q416 298 390 309 Q260 325 130 309 Q104 298 95 275 L77 237 Q59 205 69 169 L82 139 Q88 88 105 50Z" class="car-outline"/>
+                <path d="M142 29Q260 12 378 29L399 78Q260 61 121 78Z" class="car-outline"/>
+                <path d="M153 35Q260 22 367 35L382 68Q260 56 138 68Z" class="car-muted"/>
+                <path d="M142 29 121 78M378 29 399 78M172 30 157 68M348 30 363 68"/>
+                <path d="M155 56Q186 51 228 54M292 54Q335 51 365 56" class="car-muted"/>
+                <path d="M120 84Q260 63 400 84L419 111 431 196Q260 215 89 196L101 111Z" class="car-outline"/>
+                <path d="M151 91Q260 76 369 91L392 182Q260 198 128 182Z"/>
+                <path d="M220 84 207 183M300 84 313 183M260 79V199" class="car-muted"/>
+                <g><path d="M105 50Q120 28 142 27L156 32 141 72 112 89Z" class="car-muted"/>
+<path d="M110 68 90 60 66 66 64 79 82 88 105 84Z" class="car-outline"/><path d="M70 70 87 68 99 76 81 82Z"/>
+<path d="M84 136Q68 153 64 190L68 221 82 239 91 217 91 152Z" class="car-outline"/><rect x="57" y="156" width="21" height="72" rx="8" class="car-outline"/>
+<path d="M63 164v55m7-55v55M61 175h14m-14 11h14m-14 11h14m-14 11h14" class="car-muted"/>
+<path d="M91 144Q103 124 117 117 109 155 108 191L91 211"/>
+<path d="M118 96C122 135 137 177 151 204M150 91C148 128 158 164 178 195M170 100C171 140 178 168 195 194"/>
+<path d="M111 111 128 126 145 171 162 188" class="car-muted"/>
+<path d="M83 205Q106 199 141 215L190 239 154 251 114 242Q92 231 83 217Z" class="car-outline"/>
+<path d="M91 209 115 207 141 217 180 239 156 245 116 236 94 222Z"/>
+<ellipse cx="113" cy="222" rx="10" ry="7" transform="rotate(22 113 222)" class="car-light"/><ellipse cx="139" cy="230" rx="10.5" ry="7" transform="rotate(22 139 230)" class="car-light"/>
+<path d="M102 222q11-12 22 3m4 3q11-12 22 4" class="car-light"/>
+<path d="M83 246 105 257 185 263 196 274 176 295 117 288 98 277Z" class="car-outline"/>
+<path d="M106 264 122 281 172 287 185 274 134 268Z"/>
+<path d="M117 268 130 281M130 270 143 283M143 272 155 285M156 273 167 286" class="car-muted"/>
+<path d="M91 238 105 247 151 251 182 242M102 292 130 302 196 307" class="car-muted"/></g><g transform="translate(520 0) scale(-1 1)"><path d="M105 50Q120 28 142 27L156 32 141 72 112 89Z" class="car-muted"/>
+<path d="M110 68 90 60 66 66 64 79 82 88 105 84Z" class="car-outline"/><path d="M70 70 87 68 99 76 81 82Z"/>
+<path d="M84 136Q68 153 64 190L68 221 82 239 91 217 91 152Z" class="car-outline"/><rect x="57" y="156" width="21" height="72" rx="8" class="car-outline"/>
+<path d="M63 164v55m7-55v55M61 175h14m-14 11h14m-14 11h14m-14 11h14" class="car-muted"/>
+<path d="M91 144Q103 124 117 117 109 155 108 191L91 211"/>
+<path d="M118 96C122 135 137 177 151 204M150 91C148 128 158 164 178 195M170 100C171 140 178 168 195 194"/>
+<path d="M111 111 128 126 145 171 162 188" class="car-muted"/>
+<path d="M83 205Q106 199 141 215L190 239 154 251 114 242Q92 231 83 217Z" class="car-outline"/>
+<path d="M91 209 115 207 141 217 180 239 156 245 116 236 94 222Z"/>
+<ellipse cx="113" cy="222" rx="10" ry="7" transform="rotate(22 113 222)" class="car-light"/><ellipse cx="139" cy="230" rx="10.5" ry="7" transform="rotate(22 139 230)" class="car-light"/>
+<path d="M102 222q11-12 22 3m4 3q11-12 22 4" class="car-light"/>
+<path d="M83 246 105 257 185 263 196 274 176 295 117 288 98 277Z" class="car-outline"/>
+<path d="M106 264 122 281 172 287 185 274 134 268Z"/>
+<path d="M117 268 130 281M130 270 143 283M143 272 155 285M156 273 167 286" class="car-muted"/>
+<path d="M91 238 105 247 151 251 182 242M102 292 130 302 196 307" class="car-muted"/></g>
+                <path d="M193 236Q260 220 327 236L321 267Q260 278 199 267Z" class="car-outline"/>
+                <path d="M254 238Q224 227 205 237L208 259Q229 269 254 259Z" class="car-light"/>
+                <path d="M266 238Q296 227 315 237L312 259Q291 269 266 259Z" class="car-light"/>
+                <path d="M214 239 216 260M222 237 225 263M232 236 234 263M242 238 244 261M276 238 274 261M286 236 284 263M296 237 293 263M306 239 304 260"/>
+                <path d="M195 275Q260 285 325 275L310 297Q260 304 210 297Z" class="car-outline"/>
+                <path d="M214 283H306M222 289H298M232 295H288" class="car-muted"/>
+                <path d="M130 309Q260 316 390 309M202 306H318M244 206h32l-7 12h-18Z"/>
+                <path d="M260 3V327M23 160H497" stroke-dasharray="4 5" opacity=".38"/>
+                <g class="car-callouts" stroke="#93c5fd" stroke-width="1.25">
+                  <path d="M260 155 210 134 18 153H2M389 103 438 87H518M388 226 448 243H518"/>
+                  <circle cx="260" cy="155" r="3.7" fill="#121315"/><circle cx="389" cy="103" r="3.7" fill="#121315"/><circle cx="388" cy="226" r="3.7" fill="#121315"/>
+                </g>
+                <g fill="#e1efff" font-size="10" font-family="monospace" stroke="none"><text x="5" y="147">1</text><text x="506" y="81">2</text><text x="506" y="237">3</text></g>
+              </g>
+            </svg>
+            <div class="blueprint-labels">
+              <div class="blueprint-label" data-callout="2"><span>КУЗОВ</span><strong>— КЕРАМИКА 9H PRO</strong></div>
+              <div class="blueprint-label" data-callout="3"><span>ОПТИКА И ЗОНЫ РИСКА</span><strong>— БРОНЯ</strong></div>
+            </div>
+          </div></div>
+        </div>
       </section>
       <div class="marquee" aria-label="ПОЛИРОВКА · КЕРАМИКА 9H · ПОЛИУРЕТАН 200 МКР"><div class="marquee-track" aria-hidden="true"><div><span>ПОЛИРОВКА · КЕРАМИКА 9H · ПОЛИУРЕТАН 200 МКР</span><span>ПОЛИРОВКА · КЕРАМИКА 9H · ПОЛИУРЕТАН 200 МКР</span><span>ПОЛИРОВКА · КЕРАМИКА 9H · ПОЛИУРЕТАН 200 МКР</span><span>ПОЛИРОВКА · КЕРАМИКА 9H · ПОЛИУРЕТАН 200 МКР</span></div><div><span>ПОЛИРОВКА · КЕРАМИКА 9H · ПОЛИУРЕТАН 200 МКР</span><span>ПОЛИРОВКА · КЕРАМИКА 9H · ПОЛИУРЕТАН 200 МКР</span><span>ПОЛИРОВКА · КЕРАМИКА 9H · ПОЛИУРЕТАН 200 МКР</span><span>ПОЛИРОВКА · КЕРАМИКА 9H · ПОЛИУРЕТАН 200 МКР</span></div></div></div>
 

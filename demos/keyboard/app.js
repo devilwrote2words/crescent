@@ -189,7 +189,7 @@
     oscillator.stop(time + decay + .004);
   }
 
-  async function playSwitch(code) {
+  async function playSwitch(code, volume = 1) {
     if (muted) return;
     try {
       if (!initAudio()) {
@@ -204,10 +204,10 @@
       const resonance = isLarge ? .8 : 1;
       const damp = modificationEnabled ? .73 : 1;
       for (const [delay, low, high, decay, level] of selectedSwitch.pulses) {
-        playNoise(now + delay, low * damp, high * resonance, decay * damp, level * damp);
+        playNoise(now + delay, low * damp, high * resonance, decay * damp, level * damp * volume);
       }
       const [frequency, end, decay, level] = selectedSwitch.body;
-      playBody(now, frequency * resonance, end * resonance, decay * damp, level);
+      playBody(now, frequency * resonance, end * resonance, decay * damp, level * volume);
     } catch {
       $("sound-status").textContent = "Звук пока недоступен. Попробуйте ещё раз нажать кнопку теста.";
     }
@@ -262,6 +262,7 @@
     board.dataset.switch = config.switch;
     modificationEnabled = config.mod;
     selectedSwitch = switches[config.switch];
+    updateInspector(config);
     $("finish-readout").textContent = finishes[config.case].name;
     $("caps-readout").textContent = keycaps[config.caps].name;
     $("sound-profile").textContent = selectedSwitch.type + " / " + selectedSwitch.short;
@@ -476,6 +477,112 @@
   $("typing-retry").addEventListener("click", () => newTypingText(true));
   newTypingText();
   new ResizeObserver(showTypingPosition).observe(typingWindow);
+  const inspector = $("key-inspector");
+  const inspectToggle = $("inspect-toggle");
+  const inspectHint = $("inspect-hint");
+  const keyboardStage = board.closest(".keyboard-stage");
+  const stageDimension = keyboardStage.querySelector(".stage-dimension");
+  const explodedParts = [...inspector.querySelectorAll("[data-part]")];
+  const partInfo = {
+    keycap: { title: "Кейкап", english: "KEYCAP", describe: () => `PBT Double-Shot · ${keycaps[board.dataset.caps].name}. Условная толщина 1,5 мм. Профиль удерживает палец и передает нажатие стему.` },
+    top: { title: "Верхняя крышка", english: "TOP HOUSING", describe: () => "Фиксирует направляющие стема и защищает рабочую часть переключателя. Съемная верхняя половина корпуса." },
+    stem: { title: "Стем / крестовина", english: "STEM", describe: () => `${selectedSwitch.type} · ${selectedSwitch.name}. Движущийся стержень с крестовиной для крепления кейкапа формирует характер хода.` },
+    spring: { title: "Пружина", english: "SPRING", describe: () => `Возвращает клавишу в исходное положение. Условное усилие выбранного профиля — ${selectedSwitch.force}g.` },
+    leaf: { title: "Контактная группа", english: "METAL LEAF", describe: () => "Металлические контакты замыкают электрическую цепь при срабатывании переключателя и передают сигнал контроллеру." },
+    bottom: { title: "Нижний корпус и плейт", english: "BOTTOM HOUSING & PLATE", describe: () => `Нижняя половина удерживает пружину и контакты. Монтажный плейт фиксирует свитч; цвет — ${finishes[board.dataset.case].name}.` },
+    pcb: { title: "Печатная плата", english: "PCB", describe: () => "Проводящие дорожки соединяют переключатели с контроллером, который определяет нажатие и отправляет сигнал компьютеру." }
+  };
+  let inspectMode = false;
+  let inspectedCode = "KeyA";
+  let activePart = "keycap";
+  let partSoundAt = 0;
+
+  function updatePartInfo(part) {
+    const info = partInfo[part];
+    const index = explodedParts.findIndex(button => button.dataset.part === part);
+    $("part-index").textContent = `${index + 1} / 7 · ${info.english}`;
+    $("part-title").textContent = info.title;
+    $("part-description").textContent = info.describe();
+    $("part-key").textContent = inspectedCode.slice(3);
+    $("part-switch").textContent = selectedSwitch.type;
+    $("part-force").textContent = selectedSwitch.force + "g";
+  }
+
+  function updateInspector(config) {
+    inspector.dataset.case = config.case;
+    inspector.dataset.caps = config.caps;
+    inspector.dataset.switch = config.switch;
+    updatePartInfo(activePart);
+  }
+
+  function selectPart(part, sound) {
+    activePart = part;
+    explodedParts.forEach(button => {
+      const selected = button.dataset.part === part;
+      button.classList.toggle("is-selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+    updatePartInfo(part);
+    if (sound && performance.now() - partSoundAt > 110) {
+      partSoundAt = performance.now();
+      void playSwitch(inspectedCode, .42);
+    }
+  }
+
+  function showKeyboardInMode() {
+    inspector.hidden = true;
+    board.hidden = false;
+    stageDimension.hidden = false;
+    inspectHint.hidden = !inspectMode;
+    keyboardStage.classList.remove("is-exploded");
+  }
+
+  function setInspectionMode(enabled) {
+    releaseAll();
+    inspectMode = enabled;
+    inspectToggle.setAttribute("aria-pressed", String(enabled));
+    inspectToggle.textContent = enabled ? "← Вернуться к клавиатуре" : "Посмотреть клавишу изнутри";
+    board.classList.toggle("is-inspecting", enabled);
+    keys.forEach((key, code) => {
+      key.disabled = enabled && !/^Key[A-Z]$/.test(code);
+      key.tabIndex = code === (enabled ? "KeyQ" : "Escape") ? 0 : -1;
+    });
+    showKeyboardInMode();
+  }
+
+  function openInspection(code) {
+    if (!inspectMode || !/^Key[A-Z]$/.test(code)) return;
+    inspectedCode = code;
+    const letter = code.slice(3);
+    $("inspector-key").textContent = letter;
+    $("exploded-letter").textContent = letter;
+    board.hidden = true;
+    stageDimension.hidden = true;
+    inspectHint.hidden = true;
+    keyboardStage.classList.add("is-exploded");
+    inspector.hidden = false;
+    selectPart("keycap", false);
+    $("inspector-title").focus({ preventScroll: true });
+  }
+
+  inspectToggle.addEventListener("click", () => setInspectionMode(!inspectMode));
+  $("inspect-another").addEventListener("click", () => {
+    showKeyboardInMode();
+    keys.get(inspectedCode)?.focus({ preventScroll: true });
+  });
+  explodedParts.forEach(button => {
+    button.addEventListener("pointerenter", event => {
+      if (event.pointerType === "mouse" && activePart !== button.dataset.part) selectPart(button.dataset.part, true);
+    });
+    button.addEventListener("click", () => {
+      selectPart(button.dataset.part, true);
+      if (matchMedia("(max-width: 780px)").matches) {
+        const infoCard = inspector.querySelector(".exploded-info");
+        const bounds = infoCard.getBoundingClientRect();
+        if (bounds.top < 0 || bounds.bottom > innerHeight) infoCard.scrollIntoView({ block: "nearest", behavior: motion.matches ? "instant" : "smooth" });
+      }
+    });
+  });
   buildKeys();
   updateConfig();
   form.addEventListener("change", updateConfig);
@@ -486,7 +593,7 @@
 
   plate.addEventListener("pointerdown", event => {
     const key = event.target.closest("[data-code]");
-    if (!key || (event.pointerType === "mouse" && event.button !== 0)) return;
+    if (!key || key.disabled || (event.pointerType === "mouse" && event.button !== 0)) return;
     if (event.pointerType === "mouse") event.preventDefault();
     key.setPointerCapture(event.pointerId);
     pointerKeys.set(event.pointerId, key.dataset.code);
@@ -502,7 +609,9 @@
   plate.addEventListener("lostpointercapture", finishPointer);
   plate.addEventListener("click", event => {
     const key = event.target.closest("[data-code]");
-    if (key && event.detail === 0) pulseKey(key.dataset.code);
+    if (!key || key.disabled) return;
+    if (event.detail === 0) pulseKey(key.dataset.code);
+    if (inspectMode) openInspection(key.dataset.code);
   });
   plate.addEventListener("focusin", event => {
     const key = event.target.closest("[data-code]");

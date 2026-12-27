@@ -157,7 +157,7 @@
         target.classList.add('studio-reveal');
       });
     }, { threshold: .12 });
-    document.querySelectorAll('.section-heading, .hero-photo, .compare-frame, .service-option').forEach(element => {
+    document.querySelectorAll('.section-heading, .compare-frame, .service-option').forEach(element => {
       // The first screen stays visible while its photos and fonts load.
       if (element.getBoundingClientRect().top >= window.innerHeight) {
         element.classList.add('studio-awaiting');
@@ -166,22 +166,63 @@
     });
   }
 
-  const photo = document.querySelector('[data-parallax]');
-  let photoFrame = 0;
-  function updatePhoto() {
-    photoFrame = 0;
-    const offset = motionPreference.matches ? 0 : Math.min(window.scrollY * .16, 40);
-    photo.style.setProperty('--photo-offset', offset + 'px');
-  }
-  function queuePhotoUpdate() {
-    if (!photoFrame) photoFrame = requestAnimationFrame(updatePhoto);
-  }
-  if (photo) {
-    window.addEventListener('scroll', queuePhotoUpdate, { passive: true });
-    motionPreference.addEventListener('change', queuePhotoUpdate);
-    updatePhoto();
+  const hero = document.querySelector('#hero');
+  const header = document.querySelector('.site-header');
+  const blueprint = document.querySelector('#hero-blueprint');
+  const heroCurves = [...document.querySelectorAll('[data-hero-curve]')];
+  const scrollHint = document.querySelector('#hero-scroll-hint');
+  let currentProgress = 0;
+  let targetProgress = 0;
+  let heroFrame = 0;
+
+  function revealDistance() {
+    return Math.max(1, Math.min(hero.getBoundingClientRect().height * .38, window.innerHeight * .55));
   }
 
+  function heroScrollProgress() {
+    const rect = hero.getBoundingClientRect();
+    const initialTop = header.getBoundingClientRect().height;
+    return Math.min(1, Math.max(0, (initialTop - rect.top) / revealDistance()));
+  }
+  function applyHeroProgress(progress) {
+    hero.style.setProperty('--hero-progress', String(progress));
+    const controlY = 158 - 270 * progress;
+    const curve = `M0 158Q600 ${controlY.toFixed(2)} 1200 158`;
+    heroCurves.forEach(path => path.setAttribute('d', curve));
+    hero.classList.toggle('is-revealed', progress > 0);
+    blueprint.setAttribute('aria-hidden', String(progress === 0));
+  }
+
+  function animateHero() {
+    heroFrame = 0;
+    if (motionPreference.matches || Math.abs(targetProgress - currentProgress) < .001) {
+      currentProgress = targetProgress;
+    } else {
+      currentProgress += (targetProgress - currentProgress) * .08;
+    }
+    applyHeroProgress(currentProgress);
+    if (currentProgress !== targetProgress) heroFrame = requestAnimationFrame(animateHero);
+  }
+
+  function updateHeroTarget(immediate = false) {
+    targetProgress = window.scrollY <= 0 ? 0 : heroScrollProgress();
+    if (immediate === true || motionPreference.matches || window.scrollY <= 0) {
+      cancelAnimationFrame(heroFrame);
+      heroFrame = 0;
+      currentProgress = targetProgress;
+      applyHeroProgress(currentProgress);
+    } else if (!heroFrame && currentProgress !== targetProgress) {
+      heroFrame = requestAnimationFrame(animateHero);
+    }
+  }
+
+  if (hero && header && blueprint && scrollHint) {
+    scrollHint.addEventListener('click', () => window.scrollTo({ top: revealDistance(), behavior: motionPreference.matches ? 'instant' : 'smooth' }));
+    window.addEventListener('scroll', updateHeroTarget, { passive: true });
+    window.addEventListener('resize', updateHeroTarget, { passive: true });
+    motionPreference.addEventListener('change', () => updateHeroTarget(true));
+    updateHeroTarget(true);
+  }
   const year = document.getElementById('footer-year');
   if (year) year.textContent = new Date().getFullYear();
   document.querySelectorAll('[data-demo-contact]').forEach((link) => {
