@@ -531,6 +531,15 @@
     }
     next?.focus();
   });
+  let catTimer = 0;
+  $("lab-cat").addEventListener("click", () => {
+    const cat = $("lab-cat");
+    clearTimeout(catTimer);
+    cat.classList.remove("is-petted");
+    void cat.offsetWidth;
+    cat.classList.add("is-petted");
+    catTimer = setTimeout(() => cat.classList.remove("is-petted"), 1000);
+  });
   $("test-sound").addEventListener("click", () => pulseKey("Space"));
   $("mute-sound").addEventListener("click", () => {
     muted = !muted;
