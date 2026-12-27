@@ -791,6 +791,27 @@
         .project-actions .service-order { min-height: 48px; }
         .process-step { padding-inline: 14px; }
       }
+          /* KEYCRAFT preview follows the industrial graphite palette of the demo. */
+      .demo-window--keycraft { background:#232725; color:#f0eee6; }
+      .keycraft-demo-body { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); align-items:center; gap:9px; padding:12px; }
+      .keycraft-demo-stage { display:grid; gap:10px; align-content:center; min-width:0; padding:10px 7px; border:1px solid #72786f; border-radius:5px; background:#474e49; }
+      .keycraft-demo-stage>span { font:8px/1.3 var(--mono); color:#e4e6da; }
+      .keycraft-demo-board { display:grid; gap:2px; padding:4px; background:#1e1f22; border:1px solid #111214; border-radius:4px; }
+      .keycraft-demo-board>div { display:flex; gap:2px; }
+      .keycraft-demo-board i { flex:1; min-width:0; display:grid; place-items:center; height:12px; background:#e8e4da; border-radius:2px; border-bottom:2px solid #adaaa3; color:#161618; font:5px/1 var(--mono); font-style:normal; overflow:hidden; }
+      .keycraft-demo-board i.kc-accent { background:#ff4d00; border-color:#a93608; }
+      .keycraft-demo-board i.kc-space { flex:5; }
+      .keycraft-demo-spec { min-width:0; display:grid; gap:7px; padding:9px; border:1px solid #626b61; border-radius:4px; background:#353b37; }
+      .keycraft-demo-spec>strong { font-size:clamp(10px,1.2vw,14px); line-height:1.2; }
+      .keycraft-demo-spec>span { font:9px/1.3 var(--mono); color:#d5d9cf; }
+      .keycraft-demo-swatches { display:flex; gap:3px; }
+      .keycraft-demo-swatches i { flex:1; height:15px; border:1px solid #747c70; border-radius:2px; background:#1e1f22; }
+      .keycraft-demo-swatches i:nth-child(2) { background:#d4d7dd; }
+      .keycraft-demo-swatches i:nth-child(3) { background:#ddd6c7; }
+      .keycraft-demo-total { border-top:1px solid #626b61; padding-top:5px; }
+      .keycraft-demo-total b { font-size:clamp(16px,2vw,24px); color:#f0eee6; }
+      @media(min-width:1120px) { .projects-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .arena-demo-copy strong { font-size:clamp(19px,2.1vw,30px); } }
+      @media(max-width:420px) { .keycraft-demo-body { padding:9px; gap:6px; } .keycraft-demo-stage { padding:7px 4px; } .keycraft-demo-spec { padding:6px; } }
     </style>
   </head>
   <body>
@@ -969,7 +990,7 @@
               <h3 class="project-title">CRESCENT ARENA — Киберспортивный клуб</h3>
               <p class="project-description">Лендинг киберклуба в Минске с интерактивной картой зала, выбором тарифов, живым расчётом игровой сессии в BYN и мгновенным бронированием мест.</p>
               <div class="project-tags"><span>HTML / CSS</span><span>JavaScript</span><span>Canvas HUD</span><span>Адаптив</span></div>
-              <div class="project-actions"><a class="service-order" href="./demos/cyberclub/index.html"><span>Открыть живое демо</span></a><a class="service-order service-order--secondary" href="https://t.me/devilwrote2words?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82!%20%D0%9F%D0%BE%D0%BD%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D1%81%D1%8F%20%D0%BA%D0%B5%D0%B9%D1%81%20CRESCENT%20ARENA%2C%20%D1%85%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D0%BF%D0%BE%D1%85%D0%BE%D0%B6%D0%B8%D0%B9%20%D1%81%D0%B0%D0%B9%D1%82" target="_blank" rel="noopener noreferrer"><span>Заказать похожий</span></a></div>
+              <div class="project-actions"><a class="service-order" href="./demos/cyberclub/?v=2"><span>Открыть живое демо</span></a><a class="service-order service-order--secondary" href="https://t.me/devilwrote2words?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82!%20%D0%9F%D0%BE%D0%BD%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D1%81%D1%8F%20%D0%BA%D0%B5%D0%B9%D1%81%20CRESCENT%20ARENA%2C%20%D1%85%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D0%BF%D0%BE%D1%85%D0%BE%D0%B6%D0%B8%D0%B9%20%D1%81%D0%B0%D0%B9%D1%82" target="_blank" rel="noopener noreferrer"><span>Заказать похожий</span></a></div>
             </article>
             <article class="project-card" data-reveal>
               <span class="project-badge">Концепт-проект · Сайт с калькулятором</span>
@@ -991,7 +1012,36 @@
               <h3 class="project-title">KRONOS DETAILING — Студия защиты кузова</h3>
               <p class="project-description">Премиальный лендинг автоателье с интерактивным сравнением «До и После», выбором класса авто и калькулятором стоимости услуг в реальном времени.</p>
               <div class="project-tags"><span>UI/UX Дизайн</span><span>Калькулятор сметы</span><span>Interactive Slider</span><span>JS</span></div>
-              <div class="project-actions"><a class="service-order" href="./demos/detailing/index.html"><span>Открыть живое демо</span></a><a class="service-order service-order--secondary" href="https://t.me/devilwrote2words?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82!%20%D0%9F%D0%BE%D0%BD%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D1%81%D1%8F%20%D0%BA%D0%B5%D0%B9%D1%81%20KRONOS%20DETAILING%2C%20%D1%85%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D0%BF%D0%BE%D1%85%D0%BE%D0%B6%D0%B8%D0%B9%20%D1%81%D0%B0%D0%B9%D1%82" target="_blank" rel="noopener noreferrer"><span>Заказать похожий</span></a></div>
+              <div class="project-actions"><a class="service-order" href="./demos/detailing/?v=2"><span>Открыть живое демо</span></a><a class="service-order service-order--secondary" href="https://t.me/devilwrote2words?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82!%20%D0%9F%D0%BE%D0%BD%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D1%81%D1%8F%20%D0%BA%D0%B5%D0%B9%D1%81%20KRONOS%20DETAILING%2C%20%D1%85%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D0%BF%D0%BE%D1%85%D0%BE%D0%B6%D0%B8%D0%B9%20%D1%81%D0%B0%D0%B9%D1%82" target="_blank" rel="noopener noreferrer"><span>Заказать похожий</span></a></div>
+            </article>
+            <article class="project-card" data-reveal>
+              <span class="project-badge">Концепт-проект · Интерактивный конфигуратор</span>
+              <div class="project-preview demo-window demo-window--keycraft" role="img" aria-label="KEYCRAFT: макет механической клавиатуры, выбор цвета корпуса и стоимость сборки">
+                <div class="preview-top"><i class="preview-dot"></i><i class="preview-dot"></i><i class="preview-dot"></i><span class="preview-url">keycraft / lab 01</span></div>
+                <div class="demo-frame keycraft-demo-body">
+                  <div class="keycraft-demo-stage" aria-hidden="true">
+                    <span>KEYCRAFT // 65%</span>
+                    <div class="keycraft-demo-board">
+                      <div><i class="kc-accent">Esc</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>←</i></div>
+                      <div><i>Tab</i><i>Q</i><i>W</i><i>E</i><i>R</i><i>T</i><i>Y</i><i>U</i><i>I</i><i>O</i><i>P</i></div>
+                      <div><i>Caps</i><i>A</i><i>S</i><i>D</i><i>F</i><i>G</i><i>H</i><i>J</i><i>K</i><i>L</i><i class="kc-accent">↵</i></div>
+                      <div><i>Shift</i><i>Z</i><i>X</i><i>C</i><i>V</i><i>B</i><i>N</i><i>M</i><i>↑</i></div>
+                      <div><i>Ctrl</i><i>Win</i><i class="kc-space"></i><i>←</i><i>↓</i><i>→</i></div>
+                    </div>
+                    <span>68 KEYS · SOUND TEST</span>
+                  </div>
+                  <div class="keycraft-demo-spec" aria-hidden="true">
+                    <strong>Конфигурация</strong>
+                    <div class="keycraft-demo-swatches"><i></i><i></i><i></i></div>
+                    <span>Linear / 45g</span>
+                    <span class="keycraft-demo-total"><b>390</b> BYN</span>
+                  </div>
+                </div>
+              </div>
+              <h3 class="project-title">KEYCRAFT — Конфигуратор клавиатур</h3>
+              <p class="project-description">Интерактивная студия сборки механических клавиатур с выбором компонентов, синтезом звука свитчей, тренажёром печати и расчётом стоимости в BYN.</p>
+              <div class="project-tags"><span>JavaScript</span><span>Web Audio API</span><span>Конфигуратор</span><span>Адаптив</span></div>
+              <div class="project-actions"><a class="service-order" href="./demos/keyboard/?v=2"><span>Открыть живое демо</span></a><a class="service-order service-order--secondary" href="https://t.me/devilwrote2words?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82%21%20%D0%9F%D0%BE%D0%BD%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D1%81%D1%8F%20%D0%BA%D0%B5%D0%B9%D1%81%20KEYCRAFT%2C%20%D1%85%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D0%BF%D0%BE%D1%85%D0%BE%D0%B6%D0%B8%D0%B9%20%D1%81%D0%B0%D0%B9%D1%82" target="_blank" rel="noopener noreferrer"><span>Заказать похожий</span></a></div>
             </article>
           </div>
         </section>
