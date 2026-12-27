@@ -19,6 +19,9 @@
   const selectedSeatStatus = document.querySelector("#selectedSeatStatus");
   const bookingIntro = document.querySelector("#bookingIntro");
   const totalPrice = document.querySelector("#totalPrice");
+  const announcedPrice = document.querySelector("#announcedPrice");
+  const freePCs = document.querySelector("#free-pcs");
+  const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
   const nightOption = document.querySelector("#nightOption");
   const ticket = document.querySelector("#ticket");
   const ticketCode = document.querySelector("#ticketCode");
@@ -27,6 +30,14 @@
   let busySeats = readStoredBookings();
   let activeSeat = null;
   let activeDuration = 1;
+  let priceFrame = 0;
+  let displayedPrice = 0;
+
+  function updateClubStatus() {
+    // The hero count includes simulated stations outside the reservable map.
+    const newPCBookings = [...busySeats].filter(id => !initialBusy.includes(id) && /^(standard|pro)-\d+$/.test(id)).length;
+    freePCs.textContent = `${Math.max(0, 14 - newPCBookings)}/22 ПК СВОБОДНО`;
+  }
 
   function readStoredBookings() {
     try {
@@ -88,7 +99,7 @@
       selectedSeat.classList.remove("is-ready");
       bookingIntro.textContent = "Выбери свободное место на схеме, чтобы продолжить.";
       confirmButton.disabled = true;
-      totalPrice.textContent = "— BYN";
+      updatePrice();
       return;
     }
 
@@ -117,13 +128,31 @@
   }
 
   function updatePrice() {
+    cancelAnimationFrame(priceFrame);
     if (!activeSeat) {
+      displayedPrice = 0;
       totalPrice.textContent = "— BYN";
+      announcedPrice.textContent = "— BYN";
       return;
     }
     const zone = prices[activeSeat.zone];
     const amount = activeDuration === "night" ? zone.night : zone.hourly * activeDuration;
-    totalPrice.textContent = `${amount} BYN`;
+    announcedPrice.textContent = `${amount} BYN`;
+    if (motionPreference.matches || displayedPrice === amount) {
+      displayedPrice = amount;
+      totalPrice.textContent = announcedPrice.textContent;
+      return;
+    }
+
+    const from = displayedPrice;
+    const start = performance.now();
+    function countUp(now) {
+      const progress = motionPreference.matches ? 1 : Math.min(1, (now - start) / 260);
+      displayedPrice = Math.round(from + (amount - from) * (1 - (1 - progress) ** 3));
+      totalPrice.textContent = `${displayedPrice} BYN`;
+      if (progress < 1) priceFrame = requestAnimationFrame(countUp);
+    }
+    priceFrame = requestAnimationFrame(countUp);
   }
 
   document.querySelectorAll("#floorPlan [data-seat-id]").forEach(button => button.addEventListener("click", () => {
@@ -147,6 +176,7 @@
       formNote.classList.add("is-error");
       return;
     }
+    if (busySeats.has(activeSeat.id)) return;
     const name = document.querySelector("#guestName").value.trim();
     const contact = document.querySelector("#guestContact").value.trim();
     if (name.length < 2 || contact.length < 3) {
@@ -161,6 +191,8 @@
     const durationLabel = activeDuration === "night" ? "Пакет «Ночь»" : `${activeDuration} ${activeDuration === 1 ? "час" : "часа"}`;
 
     busySeats.add(activeSeat.id);
+    confirmButton.disabled = true;
+    updateClubStatus();
     saveBookings();
     const bookedButton = document.querySelector(`[data-seat-id="${activeSeat.id}"]`);
     if (bookedButton) {
@@ -188,156 +220,36 @@
   });
 
   chooseDuration("1");
+  updateClubStatus();
 
-  const revealItems = document.querySelectorAll(".zones-section, .zone-card, .booking-section, .floor-panel, .booking-panel, .club-section");
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
-    document.body.classList.add("has-scroll-reveal");
-    revealItems.forEach(item => item.classList.add("scroll-reveal"));
-    const revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add("is-visible");
-      revealObserver.unobserve(entry.target);
-    }), {threshold:.12, rootMargin:"0px 0px -24px 0px"});
-    revealItems.forEach(item => revealObserver.observe(item));
+  if ("IntersectionObserver" in window && !motionPreference.matches) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (!isIntersecting) return;
+        observer.unobserve(target);
+        target.classList.remove("awaiting-reveal");
+        target.classList.add("is-revealing");
+      });
+    });
+    document.querySelectorAll(".section-heading, .zone-card, .seat-grid, .vip-rooms").forEach(element => {
+      element.classList.add("awaiting-reveal");
+      observer.observe(element);
+    });
   }
 
-  const gameCanvas = document.querySelector("#miniGame");
-  const gameContext = gameCanvas?.getContext("2d", {alpha:true});
-  if (gameContext) {
-    const game = {width:480,height:240,ratio:1,ball:{x:240,y:196,vx:2.45,vy:-2.7,r:4},paddle:{x:210,y:218,width:60,height:4},bricks:[],trail:[],sparks:[],score:0};
-    const gameReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let gameVisible = true;
-    let gameFrame = 0;
-    let previousFrame = 0;
-
-    const seedBricks = () => {
-      game.bricks = [];
-      const columns = 10;
-      const rows = 3;
-      const gap = 7;
-      const margin = 13;
-      const brickWidth = (game.width - margin * 2 - gap * (columns - 1)) / columns;
-      for (let row = 0; row < rows; row++) {
-        for (let column = 0; column < columns; column++) game.bricks.push({x:margin + column * (brickWidth + gap),y:25 + row * 16,width:brickWidth,height:7,color:row === 0 ? "#60A5FA" : "#38BDF8",alive:true});
-      }
-    };
-
-    const resizeGame = () => {
-      const rect = gameCanvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      game.ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-      gameCanvas.width = Math.round(rect.width * game.ratio);
-      gameCanvas.height = Math.round(rect.height * game.ratio);
-      gameContext.setTransform(gameCanvas.width / game.width, 0, 0, gameCanvas.height / game.height, 0, 0);
-      paintGame();
-    };
-
-    const addSparks = (x, y) => {
-      for (let index = 0; index < 5; index++) game.sparks.push({x,y,vx:(Math.random() - .5) * 3,vy:(Math.random() - .5) * 3,life:1});
-    };
-
-    const paintGame = () => {
-      gameContext.clearRect(0,0,game.width,game.height);
-      gameContext.strokeStyle = "rgba(56,189,248,.07)";
-      gameContext.lineWidth = .6;
-      for (let x = 0; x < game.width; x += 32) { gameContext.beginPath(); gameContext.moveTo(x,0); gameContext.lineTo(x,game.height); gameContext.stroke(); }
-      for (let y = 0; y < game.height; y += 24) { gameContext.beginPath(); gameContext.moveTo(0,y); gameContext.lineTo(game.width,y); gameContext.stroke(); }
-      for (const brick of game.bricks) {
-        if (!brick.alive) continue;
-        gameContext.save();
-        gameContext.shadowColor = brick.color;
-        gameContext.shadowBlur = 7;
-        gameContext.fillStyle = brick.color;
-        gameContext.globalAlpha = .78;
-        gameContext.fillRect(brick.x,brick.y,brick.width,brick.height);
-        gameContext.restore();
-      }
-      for (let index = 0; index < game.trail.length; index++) {
-        const point = game.trail[index];
-        gameContext.beginPath();
-        gameContext.fillStyle = `rgba(125,211,252,${(index / game.trail.length * .32).toFixed(2)})`;
-        gameContext.arc(point.x,point.y,game.ball.r * index / game.trail.length,0,Math.PI * 2);
-        gameContext.fill();
-      }
-      gameContext.save();
-      gameContext.shadowColor = "#38BDF8";
-      gameContext.shadowBlur = 12;
-      gameContext.fillStyle = "#EAF6FF";
-      gameContext.beginPath();
-      gameContext.arc(game.ball.x,game.ball.y,game.ball.r,0,Math.PI * 2);
-      gameContext.fill();
-      gameContext.restore();
-      gameContext.shadowColor = "#2563EB";
-      gameContext.shadowBlur = 8;
-      gameContext.fillStyle = "#38BDF8";
-      gameContext.fillRect(game.paddle.x,game.paddle.y,game.paddle.width,game.paddle.height);
-      gameContext.shadowBlur = 0;
-      gameContext.fillStyle = "rgba(234,246,255,.8)";
-      gameContext.fillRect(game.paddle.x + 5,game.paddle.y,game.paddle.width - 10,1);
-      for (const spark of game.sparks) {
-        gameContext.globalAlpha = Math.max(0,spark.life);
-        gameContext.fillStyle = "#93DFFF";
-        gameContext.fillRect(spark.x,spark.y,1.7,1.7);
-      }
-      gameContext.globalAlpha = 1;
-    };
-
-    const tickGame = timestamp => {
-      gameFrame = 0;
-      if (!gameVisible || document.hidden) return;
-      if (!gameReducedMotion) {
-        const delta = Math.min(2,(timestamp - (previousFrame || timestamp)) / 16.67);
-        previousFrame = timestamp;
-        const ball = game.ball;
-        game.trail.push({x:ball.x,y:ball.y});
-        if (game.trail.length > 10) game.trail.shift();
-        ball.x += ball.vx * delta;
-        ball.y += ball.vy * delta;
-        if (ball.x < ball.r || ball.x > game.width - ball.r) ball.vx *= -1;
-        if (ball.y < ball.r) ball.vy = Math.abs(ball.vy);
-        game.paddle.x += (ball.x - game.paddle.width / 2 - game.paddle.x) * Math.min(.13,.075 * delta);
-        game.paddle.x = Math.max(2,Math.min(game.width - game.paddle.width - 2,game.paddle.x));
-        if (ball.vy > 0 && ball.y + ball.r >= game.paddle.y && ball.y - ball.r < game.paddle.y + game.paddle.height && ball.x >= game.paddle.x && ball.x <= game.paddle.x + game.paddle.width) {
-          ball.vy = -Math.abs(ball.vy);
-          ball.vx += ((ball.x - (game.paddle.x + game.paddle.width / 2)) / game.paddle.width) * .8;
-          addSparks(ball.x,game.paddle.y);
-        }
-        for (const brick of game.bricks) {
-          if (!brick.alive) continue;
-          const closestX = Math.max(brick.x,Math.min(ball.x,brick.x + brick.width));
-          const closestY = Math.max(brick.y,Math.min(ball.y,brick.y + brick.height));
-          if (Math.hypot(ball.x - closestX,ball.y - closestY) > ball.r) continue;
-          brick.alive = false;
-          ball.vy *= -1;
-          game.score += 10;
-          addSparks(closestX,closestY);
-          break;
-        }
-        game.sparks = game.sparks.filter(spark => spark.life > 0);
-        for (const spark of game.sparks) { spark.x += spark.vx * delta; spark.y += spark.vy * delta; spark.life -= .035 * delta; }
-        if (ball.y > game.height + 8) { ball.x = game.paddle.x + game.paddle.width / 2; ball.y = game.paddle.y - 7; ball.vx = 2.45 * (Math.random() > .5 ? 1 : -1); ball.vy = -2.7; game.trail.length = 0; }
-        if (game.bricks.every(brick => !brick.alive)) seedBricks();
-      }
-      paintGame();
-      if (!gameReducedMotion) gameFrame = requestAnimationFrame(tickGame);
-    };
-
-    const startGame = () => { if (!gameFrame && gameVisible && !document.hidden && !gameReducedMotion) gameFrame = requestAnimationFrame(tickGame); };
-    seedBricks();
-    resizeGame();
-    if (gameReducedMotion) paintGame();
-    else {
-      if ("IntersectionObserver" in window) new IntersectionObserver(entries => {
-        gameVisible = entries[0].isIntersecting;
-        if (gameVisible) startGame();
-        else { cancelAnimationFrame(gameFrame); gameFrame = 0; }
-      }, {threshold:.05}).observe(gameCanvas);
-      window.addEventListener("resize",resizeGame,{passive:true});
-      document.addEventListener("visibilitychange",() => {
-        if (document.hidden) { cancelAnimationFrame(gameFrame); gameFrame = 0; }
-        else startGame();
-      });
-      startGame();
-    }
+  const photo = document.querySelector('[data-parallax]');
+  let photoFrame = 0;
+  function updatePhoto() {
+    photoFrame = 0;
+    const offset = motionPreference.matches ? 0 : Math.min(window.scrollY * .16, 40);
+    photo.style.setProperty('--photo-offset', offset + 'px');
+  }
+  function queuePhotoUpdate() {
+    if (!photoFrame) photoFrame = requestAnimationFrame(updatePhoto);
+  }
+  if (photo) {
+    window.addEventListener('scroll', queuePhotoUpdate, { passive: true });
+    motionPreference.addEventListener('change', queuePhotoUpdate);
+    updatePhoto();
   }
 })();

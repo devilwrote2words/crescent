@@ -1,55 +1,5 @@
 (() => {
-  const windCanvas = document.querySelector('.wind-tunnel');
-  const windContext = windCanvas?.getContext('2d');
-  if (windCanvas && windContext) {
-    let width = 0;
-    let height = 0;
-    let frame = 0;
-    let flows = [];
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const resizeWind = () => {
-      const dpr = Math.min(devicePixelRatio || 1, 1.5);
-      width = innerWidth;
-      height = innerHeight;
-      windCanvas.width = width * dpr;
-      windCanvas.height = height * dpr;
-      windContext.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = width < 600 ? 12 : 16;
-      flows = Array.from({ length: count }, (_, i) => ({
-        y: (height * (i + .5)) / count,
-        amp: 12 + (i % 5) * 8,
-        phase: i * .73,
-        pulse: (i * .17) % 1
-      }));
-    };
-    const drawWind = (time = 0) => {
-      windContext.clearRect(0, 0, width, height);
-      flows.forEach((flow, index) => {
-        const drift = reducedMotion ? 0 : time * .00012;
-        windContext.beginPath();
-        for (let x = -20; x <= width + 20; x += 16) {
-          const progress = x / width;
-          const y = flow.y + Math.sin(progress * 5 + flow.phase + drift) * flow.amp + Math.sin(progress * 2.2 + drift * .55) * flow.amp * .55;
-          x === -20 ? windContext.moveTo(x, y) : windContext.lineTo(x, y);
-        }
-        windContext.strokeStyle = 'rgba(255,255,255,.06)';
-        windContext.lineWidth = 1;
-        windContext.stroke();
-        if (!reducedMotion) {
-          const px = ((time * .00009 + flow.pulse) % 1) * width;
-          const py = flow.y + Math.sin((px / width) * 5 + flow.phase + drift) * flow.amp;
-          windContext.beginPath();
-          windContext.arc(px, py, index % 4 === 0 ? 1.6 : 1.1, 0, Math.PI * 2);
-          windContext.fillStyle = '#DC2626';
-          windContext.fill();
-        }
-      });
-      if (!reducedMotion) frame = requestAnimationFrame(drawWind);
-    };
-    resizeWind();
-    addEventListener('resize', resizeWind, { passive: true });
-    drawWind();
-  }
+  const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
   const compare = document.querySelector('[data-compare]');
   const compareRange = compare?.querySelector('input[type="range"]');
   const vehicleInputs = [...document.querySelectorAll('input[name="vehicle"]')];
@@ -58,17 +8,54 @@
   const vehicleFactor = document.getElementById('vehicle-factor');
   const estimateList = document.getElementById('estimate-list');
   const totalPrice = document.getElementById('total-price');
+  const totalDigits = totalPrice.firstChild;
   const durationLabel = document.getElementById('duration-label');
   const leadForm = document.getElementById('lead-form');
   const successPanel = document.getElementById('success-panel');
   let displayedTotal = 0;
+  let estimateTotal = 0;
+  let totalFrame = 0;
   if (compare && compareRange) {
     const setSplit = () => compare.style.setProperty('--split', `${compareRange.value}%`);
-    compareRange.addEventListener('input', setSplit);
+    let hintFrame = 0;
+    let hintObserver;
+    const stopHint = () => {
+      hintObserver?.disconnect();
+      cancelAnimationFrame(hintFrame);
+      compare.style.removeProperty('--hint-offset');
+    };
+    compareRange.addEventListener('input', () => {
+      stopHint();
+      setSplit();
+    });
+    compareRange.addEventListener('pointerdown', stopHint);
+    compareRange.addEventListener('focus', stopHint);
     setSplit();
+
+    if ('IntersectionObserver' in window && !motionPreference.matches) {
+      hintObserver = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        hintObserver.disconnect();
+        const start = performance.now() + 260;
+        function moveHint(now) {
+          if (motionPreference.matches || now >= start + 1400) {
+            stopHint();
+            return;
+          }
+          const progress = Math.max(0, (now - start) / 1400);
+          const eased = progress * progress * (3 - 2 * progress);
+          const offset = -10 * Math.sin(2 * Math.PI * eased);
+          compare.style.setProperty('--hint-offset', `${offset}%`);
+          hintFrame = requestAnimationFrame(moveHint);
+        }
+        hintFrame = requestAnimationFrame(moveHint);
+      }, { threshold: .42 });
+      hintObserver.observe(compare);
+    }
   }
 
-  const formatMoney = (value) => new Intl.NumberFormat('ru-RU').format(value);
+  const money = new Intl.NumberFormat('ru-RU');
+  const formatMoney = (value) => money.format(value);
   const selectedServices = () => serviceInputs.filter((input) => input.checked);
   const updateEstimate = () => {
     const vehicle = vehicleInputs.find((input) => input.checked);
@@ -76,25 +63,23 @@
     const picked = selectedServices();
     const baseTotal = picked.reduce((sum, input) => sum + Number(input.value), 0);
     const total = Math.round(baseTotal * multiplier / 5) * 5;
+    estimateTotal = total;
     const serviceDays = picked.map((input) => Number(input.dataset.days || 1));
     const days = serviceDays.reduce((sum, n) => sum + n, 0);
     const duration = days === 0 ? '—' : days === 1 ? '1 день' : `${days} ${days < 5 ? 'дня' : 'дней'}`;
 
     vehicleLabel.textContent = vehicle?.dataset.label || 'Седан / Купе';
     vehicleFactor.textContent = `×${multiplier.toFixed(multiplier % 1 ? 2 : 1).replace(/0$/, '').replace(/\.$/, '')}`;
+    cancelAnimationFrame(totalFrame);
     const from = displayedTotal;
     const started = performance.now();
-    const durationMs = 360;
     const animateTotal = (now) => {
-      const progress = Math.min(1, (now - started) / durationMs);
-      const eased = 1 - (1 - progress) ** 3;
-      totalPrice.innerHTML = `${formatMoney(Math.round(from + (total - from) * eased))} <small>BYN</small>`;
-      if (progress < 1) requestAnimationFrame(animateTotal);
-      else displayedTotal = total;
+      const progress = motionPreference.matches || from === total ? 1 : Math.min(1, (now - started) / 320);
+      displayedTotal = Math.round(from + (total - from) * (1 - (1 - progress) ** 3));
+      totalDigits.nodeValue = `${formatMoney(displayedTotal)} `;
+      if (progress < 1) totalFrame = requestAnimationFrame(animateTotal);
     };
-    requestAnimationFrame(animateTotal);
-    totalPrice.closest('.estimate-total')?.classList.add('is-counting');
-    window.setTimeout(() => totalPrice.closest('.estimate-total')?.classList.remove('is-counting'), 300);
+    animateTotal(started);
     durationLabel.textContent = duration;
 
     if (!picked.length) {
@@ -146,7 +131,7 @@
     document.getElementById('success-name').textContent = name.split(/\s+/)[0];
     document.getElementById('ticket-number').textContent = number;
     document.getElementById('success-car').textContent = car;
-    document.getElementById('success-price').textContent = `${totalPrice.textContent.replace(/\s*BYN\s*/, '')} BYN`;
+    document.getElementById('success-price').textContent = `${formatMoney(estimateTotal)} BYN`;
     leadForm.hidden = true;
     successPanel.hidden = false;
     successPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -158,22 +143,43 @@
     leadForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
-  const revealItems = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver((entries, currentObserver) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          currentObserver.unobserve(entry.target);
+  if ('IntersectionObserver' in window && !motionPreference.matches) {
+    const revealObserver = new IntersectionObserver((entries) => {
+      let rowDelay = 0;
+      entries.forEach(({ target, isIntersecting }) => {
+        if (!isIntersecting) return;
+        revealObserver.unobserve(target);
+        if (target.matches('.service-option')) {
+          target.style.setProperty('--reveal-delay', `${rowDelay}ms`);
+          rowDelay += 45;
         }
+        target.classList.remove('studio-awaiting');
+        target.classList.add('studio-reveal');
       });
-    }, { threshold: 0.12 });
-    revealItems.forEach((item, index) => {
-      item.style.transitionDelay = `${Math.min(index % 3, 2) * 70}ms`;
-      observer.observe(item);
+    }, { threshold: .12 });
+    document.querySelectorAll('.section-heading, .hero-photo, .compare-frame, .service-option').forEach(element => {
+      // The first screen stays visible while its photos and fonts load.
+      if (element.getBoundingClientRect().top >= window.innerHeight) {
+        element.classList.add('studio-awaiting');
+      }
+      revealObserver.observe(element);
     });
-  } else {
-    revealItems.forEach((item) => item.classList.add('is-visible'));
+  }
+
+  const photo = document.querySelector('[data-parallax]');
+  let photoFrame = 0;
+  function updatePhoto() {
+    photoFrame = 0;
+    const offset = motionPreference.matches ? 0 : Math.min(window.scrollY * .16, 40);
+    photo.style.setProperty('--photo-offset', offset + 'px');
+  }
+  function queuePhotoUpdate() {
+    if (!photoFrame) photoFrame = requestAnimationFrame(updatePhoto);
+  }
+  if (photo) {
+    window.addEventListener('scroll', queuePhotoUpdate, { passive: true });
+    motionPreference.addEventListener('change', queuePhotoUpdate);
+    updatePhoto();
   }
 
   const year = document.getElementById('footer-year');

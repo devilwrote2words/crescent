@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eae8e3">
+  <meta name="description" content="Интерактивный концепт студии механических клавиатур keycraft. Настройте корпус, кейкапы и звук свитчей.">
+  <title>KEYCRAFT // Конфигуратор механических клавиатур</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="back-link" href="../../index.html">← Назад в портфолио crescent</a>
+      <a class="wordmark" href="#top" aria-label="Keycraft Lab, в начало"><i aria-hidden="true"></i> KEYCRAFT <span>// LAB 01</span></a>
+      <span class="lab-status"><i aria-hidden="true"></i> СБОРКА ПОД ЗАКАЗ · МИНСК</span>
+    </header>
+
+    <main id="top">
+      <div class="page-intro">
+        <h1>Соберите свою<br>клавиатуру<span>.</span></h1>
+        <div class="intro-side">
+          <span class="concept-label">Интерактивный концепт</span>
+          <p>Почувствуйте разницу между свитчами, подберите материалы и получите смету индивидуальной сборки.</p>
+          <a class="intro-link" href="#config-title">Настроить сборку <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <section class="workbench" aria-labelledby="bench-title">
+          <div class="bench-head">
+            <div>
+              <span class="technical">KC / 65</span>
+              <h2 id="bench-title">Ваш сетап</h2>
+            </div>
+            <div class="bench-spec"><strong>68</strong><span>клавиш<br>ANSI · 65%</span></div>
+          </div>
+
+          <div class="keyboard-stage">
+            <div class="stage-label"><span>Вид сверху</span><span id="finish-readout">Анодированный графит</span></div>
+            <div class="stage-dimension" aria-hidden="true"><i></i><span>65% / COMPACT</span><i></i></div>
+            <div id="keyboard" class="keyboard" data-case="graphite" data-caps="mono" data-switch="linear" role="group" aria-label="Интерактивная клавиатура, 68 клавиш">
+              <div class="keyboard-plate" id="keyboard-plate"></div>
+              <div class="case-footer" aria-hidden="true"><span>keycraft · 65</span><span class="case-screws"><i></i><i></i></span></div>
+            </div>
+            <div class="stage-bottom">
+              <span><i class="small-orange" aria-hidden="true"></i> Интерактивный макет</span>
+              <span id="caps-readout">Industrial Mono</span>
+            </div>
+          </div>
+
+          <div class="sound-console">
+            <div class="sound-info">
+              <span class="technical">Акустический тест</span>
+              <strong id="sound-profile">Linear / Oil King</strong>
+              <span id="key-readout">Нажмите любую клавишу</span>
+              <span class="signal-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+            <button type="button" class="test-button" id="test-sound"><span>Тест звука</span><small>Пробел / Клик</small><span class="play-icon" aria-hidden="true">▶</span></button>
+            <button type="button" class="mute-button" id="mute-sound" aria-pressed="false" aria-label="Отключить звук">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/><path class="sound-cross" d="m16 9 5 6m0-6-5 6"/></svg>
+            </button>
+          </div>
+          <p class="bench-instruction">Попробуйте мышь, сенсорный экран или клавиатуру ПК. Звуки — синтетическая акустическая модель, а не записи конкретных свитчей.</p>
+          <p class="sound-status" id="sound-status" role="status"></p>
+
+          <section class="typing-lab" aria-labelledby="typing-title">
+            <div class="typing-head">
+              <div><span class="technical">INPUT / TEST</span><h2 id="typing-title">Тренажёр печати</h2></div>
+              <button type="button" class="typing-refresh" id="typing-refresh">Новый текст ↻</button>
+            </div>
+            <p class="typing-help" id="typing-help">Перепечатайте текст. Следующие строки откроются по мере набора.</p>
+            <div class="typing-window" id="typing-window" aria-label="Текст для перепечатки"></div>
+            <label class="typing-label" for="typing-input">Ваш ввод</label>
+            <input id="typing-input" class="typing-input" type="text" placeholder="Начните печатать здесь…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="typing-help">
+            <div class="typing-footer"><span id="typing-status" role="status">Готов к набору</span><span id="typing-count">0 / 0</span></div>
+            <section id="typing-results" class="typing-results" aria-labelledby="typing-results-title" hidden>
+              <div class="typing-results-head"><h3 id="typing-results-title" tabindex="-1">Результаты печати</h3><span class="technical">ТЕСТ ЗАВЕРШЕН</span></div>
+              <dl class="typing-results-grid">
+                <div class="typing-result-speed"><dt>Скорость</dt><dd><strong id="typing-wpm">0</strong><small>WPM</small></dd></div>
+                <div><dt>Слов набрано</dt><dd><strong id="typing-words">0</strong></dd></div>
+                <div><dt>Точность</dt><dd><strong id="typing-accuracy">0</strong><small>%</small></dd></div>
+                <div><dt>Ошибки</dt><dd><strong id="typing-errors">0</strong></dd></div>
+                <div><dt>Время</dt><dd><strong id="typing-time">0:00</strong></dd></div>
+              </dl>
+              <p class="typing-results-note">WPM — скорость в условных словах по 5 символов.</p>
+              <button type="button" class="typing-refresh typing-retry" id="typing-retry">Начать новый тест ↻</button>
+            </section>
+          </section>
+          <div class="bench-note">
+            <span class="technical">65% / Формат корпуса</span>
+            <p>Компактный размер со стрелками и колонкой навигации. Меняйте компоненты на пульте — результат виден сразу.</p>
+          </div>
+        </section>
+
+        <aside class="control-panel" aria-labelledby="config-title">
+          <div class="control-head">
+            <h2 id="config-title">Конфигурация</h2>
+            <button type="button" class="reset-button" id="reset-config">Сбросить ↺</button>
+          </div>
+          <form id="config-form">
+            <fieldset>
+              <legend><span class="part-index">01</span> Корпус <span class="part-sub">Aluminium</span></legend>
+              <div class="case-choices">
+                <label class="choice case-choice">
+                  <input type="radio" name="case" value="graphite" checked>
+                  <span class="case-swatch" style="--swatch:#1e1f22" aria-hidden="true"></span>
+                  <span class="case-name">Анодированный графит</span><span class="choice-price">База</span>
+                </label>
+                <label class="choice case-choice">
+                  <input type="radio" name="case" value="silver">
+                  <span class="case-swatch" style="--swatch:#d4d7dd" aria-hidden="true"></span>
+                  <span class="case-name">Серебристый алюминий</span><span class="choice-price">+45 BYN</span>
+                </label>
+                <label class="choice case-choice">
+                  <input type="radio" name="case" value="beige">
+                  <span class="case-swatch" style="--swatch:#ddd6c7" aria-hidden="true"></span>
+                  <span class="case-name">Инженерный беж</span><span class="choice-price">+30 BYN</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend><span class="part-index">02</span> Кейкапы <span class="part-sub">PBT Double-Shot</span></legend>
+              <div class="caps-choices">
+                <label class="choice row-choice">
+                  <input type="radio" name="caps" value="mono" checked>
+                  <span class="caps-sample mono-sample" aria-hidden="true"><i>A</i><i>⌘</i><i>↵</i></span>
+                  <span class="option-name">Industrial Mono<small>Белый / серый / акцент</small></span><span class="choice-price">База</span>
+                </label>
+                <label class="choice row-choice">
+                  <input type="radio" name="caps" value="carbon">
+                  <span class="caps-sample carbon-sample" aria-hidden="true"><i>A</i><i>⌘</i><i>↵</i></span>
+                  <span class="option-name">Stealth Carbon<small>Тёмный монохром</small></span><span class="choice-price">База</span>
+                </label>
+                <label class="choice row-choice">
+                  <input type="radio" name="caps" value="dolch">
+                  <span class="caps-sample dolch-sample" aria-hidden="true"><i>A</i><i>⌘</i><i>↵</i></span>
+                  <span class="option-name">Dolch Retro<small>Серый / графит</small></span><span class="choice-price">+35 BYN</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend><span class="part-index">03</span> Свитчи <span class="part-sub">Звук / усилие</span></legend>
+              <div class="switch-choices">
+                <label class="choice switch-choice">
+                  <input type="radio" name="switch" value="linear" checked>
+                  <span class="switch-type">Linear <small>45g</small></span><span class="switch-model">Gateron Oil King</span><span class="choice-price">База</span>
+                </label>
+                <label class="choice switch-choice">
+                  <input type="radio" name="switch" value="tactile">
+                  <span class="switch-type">Tactile <small>62g</small></span><span class="switch-model">Boba U4T</span><span class="choice-price">База</span>
+                </label>
+                <label class="choice switch-choice">
+                  <input type="radio" name="switch" value="clicky">
+                  <span class="switch-type">Clicky <small>55g</small></span><span class="switch-model">Kailh Box Jade</span><span class="choice-price">+15 BYN</span>
+                </label>
+              </div>
+              <div class="force-chart">
+                <div class="force-head"><div><span class="technical">Кривая нажатия</span><strong id="force-description">Глухой, плотный thock</strong></div><b id="force-value">45<span> g</span></b></div>
+                <svg id="force-svg" viewBox="0 0 300 108" role="img" aria-label="Условная кривая Linear, 45 граммов">
+                  <g class="chart-grid" fill="none">
+                    <path d="M29 12H284M29 35H284M29 58H284M29 81H284M29 12V81M93 12V81M156.5 12V81M220 12V81M284 12V81"/>
+                  </g>
+                  <path class="chart-axis" d="M29 8V81H288" fill="none"/>
+                  <path id="force-curve" d="M29 63 L93 54 L156.5 45 L220 34 L268 24 L284 12" fill="none"/>
+                  <circle id="force-marker" cx="156.5" cy="45" r="3.5"/>
+                  <g class="chart-labels"><text x="3" y="16">80g</text><text x="3" y="61">27g</text><text x="12" y="85">0</text><text x="29" y="101">0</text><text x="145" y="101">2</text><text x="258" y="101">4 мм</text></g>
+                </svg>
+                <p class="chart-note">Условный график усилия по ходу клавиши.</p>
+              </div>
+            </fieldset>
+
+            <fieldset class="mod-field">
+              <legend><span class="part-index">04</span> Lube &amp; Mod</legend>
+              <label class="mod-choice">
+                <input type="checkbox" name="mod" value="yes">
+                <span>Ручная смазка Krytox 205g0 + шумка Poron<small>Мягче ход и тише резонанс корпуса</small></span>
+                <strong>+40 BYN</strong>
+              </label>
+            </fieldset>
+          </form>
+
+          <section class="order-panel" aria-labelledby="order-title">
+            <div class="order-head"><h2 id="order-title">Спецификация</h2><span class="technical">KC / 65</span></div>
+            <dl class="order-spec">
+              <div><dt>Корпус</dt><dd id="spec-case">Анодированный графит</dd></div>
+              <div><dt>Кейкапы</dt><dd id="spec-caps">Industrial Mono</dd></div>
+              <div><dt>Свитчи</dt><dd id="spec-switch">Gateron Oil King</dd></div>
+              <div><dt>Доработка</dt><dd id="spec-mod">Стандарт</dd></div>
+            </dl>
+            <div class="order-data">
+              <div><span>Вес, ориентир</span><strong id="build-weight">1 420 г</strong></div>
+              <div><span>Срок сборки</span><strong>3–5 дней</strong></div>
+            </div>
+            <div class="order-total"><span>Стоимость сборки</span><strong><span id="total-price">390</span> <small>BYN</small></strong></div>
+            <p id="price-announcement" class="sr-only" role="status"></p>
+            <a class="order-button" id="order-link" href="https://t.me/devilwrote2words" target="_blank" rel="noopener noreferrer">Оформить сборку в Telegram <span aria-hidden="true">↗</span></a>
+            <p class="order-note">Демо-смета. Базовая сборка — 390 BYN. Telegram откроется с выбранными параметрами для обсуждения.</p>
+          </section>
+        </aside>
+      </div>
+    </main>
+    <footer><span>KEYCRAFT // LAB 01</span><span>Концепт интерактивного конфигуратора · crescent</span></footer>
+  </div>
+</body>
+</html>
