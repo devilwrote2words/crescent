@@ -70,8 +70,8 @@ function updateBooking() {
   document.querySelector('#total-price').textContent = valid ? 'от ' + money.format(total) + ' BYN' : '—';
   draft = valid ? 'Здравствуйте! Хочу уточнить бронирование: ' + titleOf(chosen) + '. Заезд ' + dateLabel(arrival.value) + ', выезд ' + dateLabel(departure.value) + ', гостей: ' + bookingGuests.value + '. Ориентировочная стоимость: ' + money.format(total) + ' BYN. Подскажите, пожалуйста, свободна ли квартира?' : '';
   const encoded = encodeURIComponent(draft);
-  document.querySelector('#book-wa').href = valid ? 'https://wa.me/375333313200?text=' + encoded : '#';
-  document.querySelector('#book-tg').href = valid ? 'https://t.me/+375333313200?text=' + encoded : '#';
+  document.querySelector('#book-wa').href = valid ? 'https://wa.me/375290000000?text=' + encoded : '#';
+  document.querySelector('#book-tg').href = valid ? 'https://t.me/+375290000000?text=' + encoded : '#';
 }
 function openBooking(card) {
   chosen = card;
